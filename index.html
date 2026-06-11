@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Google Sheets CRUD Básico</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    max-width:700px;
+    margin:auto;
+    padding:20px;
+}
+
+input{
+    padding:10px;
+    margin:5px;
+}
+
+button{
+    padding:10px;
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:left;
+}
+</style>
+
+</head>
+<body>
+
+<h2>Registro de Personas</h2>
+
+<input id="nombre" placeholder="Nombre">
+
+<input id="edad" type="number" placeholder="Edad">
+
+<button onclick="guardar()">
+Guardar
+</button>
+
+<button onclick="leer()">
+Actualizar
+</button>
+
+<p id="mensaje"></p>
+
+<table>
+
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Edad</th>
+</tr>
+</thead>
+
+<tbody id="tabla">
+</tbody>
+
+</table>
+
+<script>
+
+const URL =
+"https://script.google.com/macros/s/AKfycbz9hsx3umpKtfdCMitF89tUStU7P1CrbXqVMAsZ0I_-ddGhlP65J3wBeemqI9X9lE2Xug/exec";
+
+async function guardar(){
+
+    const nombre =
+    document.getElementById("nombre").value;
+
+    const edad =
+    document.getElementById("edad").value;
+
+    try{
+
+        await fetch(URL,{
+            method:"POST",
+            body:JSON.stringify({
+                nombre:nombre,
+                edad:edad
+            })
+        });
+
+        document.getElementById("mensaje")
+        .innerText = "Guardado correctamente";
+
+        document.getElementById("nombre").value="";
+        document.getElementById("edad").value="";
+
+        setTimeout(leer,1000);
+
+    }catch(error){
+
+        document.getElementById("mensaje")
+        .innerText = error.message;
+
+        console.error(error);
+    }
+}
+
+async function leer(){
+
+    const respuesta = await fetch(URL);
+
+    const datos = await respuesta.json();
+
+    const tabla =
+    document.getElementById("tabla");
+
+    tabla.innerHTML = "";
+
+    for(let i=1;i<datos.length;i++){
+
+        tabla.innerHTML += `
+        <tr>
+            <td>${datos[i][0]}</td>
+            <td>${datos[i][1]}</td>
+        </tr>
+        `;
+    }
+}
+
+leer();
+
+</script>
+
+</body>
+</html>
